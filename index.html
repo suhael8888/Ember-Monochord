@@ -61,6 +61,24 @@
         </button>
       </div>
     </header>
+
+    <!-- Main Workshop Stage -->
+    <main id="stage-wrapper">
+      <canvas id="game-canvas" width="960" height="600"></canvas>
+
+      <!-- Controls / Status Strip -->
+      <div id="tutorial-strip" class="tutorial-strip hidden">
+        <span><kbd>Click</kbd>/<kbd>Drag</kbd> Bridge</span>
+        <span><kbd>A</kbd>/<kbd>D</kbd> or <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> Slide Bridge</span>
+        <span><kbd>Space</kbd> Confirm</span>
+        <span><kbd>Tab</kbd> Walk / Bridge Mode</span>
+        <span><kbd>W</kbd><kbd>S</kbd> or <kbd>Click Floor</kbd> Move Smith</span>
+        <span><kbd>R</kbd> Restart</span>
+      </div>
+
+      <!-- Subtle floating status / feedback chip -->
+      <div id="selection-chip" class="selection-chip hidden"></div>
+    </main>
   </div>
 
   <script src="game.js"></script>
