@@ -90,5 +90,60 @@
       ]
     },
 
+    // LEVEL 3: TWIN-BELLOWS FORGE
+    {
+      id: 3,
+      name: "Twin-Bellows Forge",
+      subtitle: "Time your steps across opposing belts and vertical gusts",
+      tutorial: false,
+      timeLimit: 100,
+      strings: [
+        { target: [1, 1], startT: 0.80 },
+        { target: [3, 1], startT: 0.25 },
+        { target: [1, 4], startT: 0.68 }
+      ],
+      belts: [
+        { x: 145, y: 388, w: 660, h: 40, dir: -1, speed: 195 }, // Flips to +1 on 3rd
+        { x: 145, y: 496, w: 660, h: 40, dir: 1, speed: 85 }
+      ],
+      furnaces: [
+        { x: 210, y: 342, scale: 0.95 },
+        { x: 750, y: 342, scale: 0.95 }
+      ],
+      drafts: [
+        { type: "patrol", x1: 310, y1: 374, x2: 310, y2: 552, speed: 115, r: 21, phase: 0.2 },
+        { type: "patrol", x1: 540, y1: 552, x2: 540, y2: 374, speed: 122, r: 21, phase: 1.5 },
+        { type: "patrol", x1: 680, y1: 455, x2: 380, y2: 455, speed: 110, r: 20, phase: 0.8 }
+      ]
+    },
+
+    // LEVEL 4: TEMPERED STEEL CADENCE
+    {
+      id: 4,
+      name: "Tempered Steel Cadence",
+      subtitle: "Four strings, diagonal drafts, and swift brass ratios",
+      tutorial: false,
+      timeLimit: 110,
+      strings: [
+        { target: [2, 1], startT: 0.22 },
+        { target: [1, 3], startT: 0.72 },
+        { target: [2, 5], startT: 0.78 },
+        { target: [3, 4], startT: 0.16 }
+      ],
+      belts: [
+        { x: 145, y: 388, w: 660, h: 40, dir: -1, speed: 125 },
+        { x: 145, y: 494, w: 660, h: 40, dir: -1, speed: 195 }
+      ],
+      furnaces: [
+        { x: 280, y: 342, scale: 1.0 },
+        { x: 680, y: 342, scale: 1.0 }
+      ],
+      drafts: [
+        { type: "patrol", x1: 250, y1: 380, x2: 730, y2: 545, speed: 130, r: 22, phase: 0.0 },
+        { type: "patrol", x1: 730, y1: 380, x2: 250, y2: 545, speed: 130, r: 22, phase: 1.1 },
+        { type: "patrol", x1: 490, y1: 374, x2: 490, y2: 552, speed: 125, r: 20, phase: 0.6 }
+      ]
+    },
+
   ];
 })();
