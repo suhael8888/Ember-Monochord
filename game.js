@@ -64,5 +64,31 @@
       drafts: []
     },
 
+    // LEVEL 2: CINDER-HEARTH CHALLENGE
+    {
+      id: 2,
+      name: "Cinder-Hearth Challenge",
+      subtitle: "Every 3rd activation reverses conveyors! Dodge charcoal drafts",
+      tutorial: false,
+      timeLimit: 100,
+      strings: [
+        { target: [1, 2], startT: 0.76 },
+        { target: [1, 3], startT: 0.65 },
+        { target: [2, 3], startT: 0.18 }
+      ],
+      belts: [
+        { x: 145, y: 392, w: 660, h: 40, dir: -1, speed: 95 },
+        { x: 145, y: 492, w: 660, h: 40, dir: -1, speed: 195 } // Reverses to +1 on 3rd activation!
+      ],
+      furnaces: [
+        { x: 260, y: 342, scale: 0.95 },
+        { x: 700, y: 342, scale: 0.95 }
+      ],
+      drafts: [
+        { type: "patrol", x1: 240, y1: 412, x2: 740, y2: 412, speed: 110, r: 21, phase: 0.0 },
+        { type: "patrol", x1: 720, y1: 512, x2: 240, y2: 512, speed: 118, r: 21, phase: 1.3 }
+      ]
+    },
+
   ];
 })();
