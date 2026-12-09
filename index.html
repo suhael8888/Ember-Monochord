@@ -155,6 +155,49 @@
           </div>
         </div>
       </section>
+
+      <!-- PAUSE OVERLAY -->
+      <section id="screen-pause" class="overlay">
+        <div class="modal-card">
+          <div class="status-tag amber">BELLOWS HELD</div>
+          <h2 class="modal-title">GAME PAUSED</h2>
+          <p id="pause-level-name" class="modal-desc">Level 1 — Blacksmith Training</p>
+          <div class="modal-actions vertical">
+            <button id="btn-resume" class="primary-btn">RESUME</button>
+            <button id="btn-pause-restart" class="secondary-btn">RESTART LEVEL</button>
+            <button id="btn-pause-sound" class="secondary-btn">SOUND: <span id="pause-sound-state">ON</span></button>
+            <button id="btn-pause-menu" class="ghost-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL COMPLETE OVERLAY -->
+      <section id="screen-complete" class="overlay">
+        <div class="modal-card">
+          <div class="status-tag gold">HARMONY FORGED</div>
+          <h2 class="modal-title">LEVEL COMPLETED</h2>
+          <p id="complete-subtitle" class="modal-desc">Workshop mechanism unlocked cleanly.</p>
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-label">LEVEL SCORE</span>
+              <span id="complete-score" class="stat-val mono gold">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">TIME LEFT</span>
+              <span id="complete-time" class="stat-val mono">00:00</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">LIVES LEFT</span>
+              <span id="complete-lives" class="stat-val">3 / 3</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-next-level" class="primary-btn">NEXT LEVEL</button>
+            <button id="btn-replay-level" class="secondary-btn">REPLAY</button>
+            <button id="btn-complete-menu" class="ghost-btn">MENU</button>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
