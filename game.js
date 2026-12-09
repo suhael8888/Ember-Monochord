@@ -1493,4 +1493,204 @@
     ctx.restore();
   }
 
+  function drawMonochordString(s, idx) {
+    const { x1, x2, y, t, target, locked, vibAmp, vibPhase, gearAngle, flashTimer, flashColor } = s;
+    const len = x2 - x1;
+    const bx = x1 + t * len;
+    const isSelected = idx === state.selectedStringIdx && state.controlMode === "BRIDGE";
+    const res = evaluateRatio(t, target);
+
+    ctx.save();
+
+    // Wooden & iron soundboard backing
+    const boardPadX = 24;
+    const boardTop = y - 34;
+    const boardH = 66;
+    const boardGrad = ctx.createLinearGradient(0, boardTop, 0, boardTop + boardH);
+    boardGrad.addColorStop(0, "#291c15");
+    boardGrad.addColorStop(1, "#18100c");
+    ctx.fillStyle = boardGrad;
+    ctx.beginPath();
+    ctx.roundRect(x1 - boardPadX, boardTop, len + boardPadX * 2, boardH, 10);
+    ctx.fill();
+
+    // Highlight border if selected or locked or flashing
+    ctx.lineWidth = isSelected ? 2.4 : 1.5;
+    if (flashTimer > 0) {
+      ctx.strokeStyle = flashColor;
+    } else if (locked) {
+      ctx.strokeStyle = "#3ee89c";
+    } else if (isSelected) {
+      ctx.strokeStyle = "#ffc845";
+    } else {
+      ctx.strokeStyle = "#4b3428";
+    }
+    ctx.stroke();
+
+    // Division ruler notches along the soundboard (1/2, 1/3, 1/4, 1/5, 1/6)
+    const ticks = [
+      { f: 0.5, h: 10 },
+      { f: 1 / 3, h: 8 },
+      { f: 2 / 3, h: 8 },
+      { f: 0.25, h: 7 },
+      { f: 0.75, h: 7 },
+      { f: 0.2, h: 5 },
+      { f: 0.4, h: 5 },
+      { f: 0.6, h: 5 },
+      { f: 0.8, h: 5 },
+      { f: 1 / 6, h: 4 },
+      { f: 5 / 6, h: 4 },
+      { f: 1 / 7, h: 4 },
+      { f: 2 / 7, h: 4 },
+      { f: 3 / 7, h: 4 },
+      { f: 4 / 7, h: 4 },
+      { f: 5 / 7, h: 4 },
+      { f: 6 / 7, h: 4 }
+    ];
+    ctx.strokeStyle = "rgba(255, 200, 120, 0.28)";
+    ctx.lineWidth = 1.2;
+    ticks.forEach((tk) => {
+      const tx = x1 + tk.f * len;
+      ctx.beginPath();
+      ctx.moveTo(tx, y + 12);
+      ctx.lineTo(tx, y + 12 + tk.h);
+      ctx.stroke();
+    });
+
+    // Subtle target guide glow ONLY in Level 1 Tutorial
+    if (LEVELS[state.levelIdx].tutorial && !locked) {
+      const targetX = x1 + (target[0] / (target[0] + target[1])) * len;
+      ctx.strokeStyle = "rgba(62, 232, 156, 0.45)";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(targetX, y - 16);
+      ctx.lineTo(targetX, y + 20);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // String Header Labels (Target Ratio + Current Ratio)
+    ctx.font = "bold 11px 'Segoe UI', sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#cbb6a6";
+    ctx.textAlign = "left";
+    ctx.fillText(`STRING ${idx + 1}`, x1 - 12, boardTop + 13);
+
+    // Target ratio badge
+    const targetTxt = `TARGET ${target[0]}:${target[1]}`;
+    ctx.font = "bold 11px ui-monospace, monospace";
+    const tw = ctx.measureText(targetTxt).width + 14;
+    ctx.fillStyle = locked ? "rgba(62, 232, 156, 0.18)" : "rgba(255, 200, 69, 0.16)";
+    ctx.beginPath();
+    ctx.roundRect(x1 + 56, boardTop + 5, tw, 17, 5);
+    ctx.fill();
+    ctx.fillStyle = locked ? "#63ffba" : "#ffc845";
+    ctx.fillText(targetTxt, x1 + 63, boardTop + 14);
+
+    // Current live ratio on right
+    ctx.textAlign = "right";
+    ctx.fillStyle = locked || res.isTargetMatch ? "#3ee89c" : "#f0dacc";
+    const statusRight = locked ? `✓ LOCKED (${target[0]}:${target[1]})` : `NOW ${res.label}`;
+    ctx.fillText(statusRight, x2 + 12, boardTop + 14);
+
+    // Tuning Pegs at both ends
+    [x1, x2].forEach((px) => {
+      ctx.fillStyle = "#8a623c";
+      ctx.strokeStyle = "#ffd38a";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px, y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Vibrating String Segments (Left and Right of Bridge)
+    const stringColor = locked
+      ? "#4dffb0"
+      : res.isTargetMatch
+      ? "#ffe169"
+      : isSelected
+      ? "#ff9642"
+      : "#cf7d43";
+
+    drawVibratingSegment(x1, bx, y, vibAmp, vibPhase / Math.max(0.18, t), stringColor);
+    drawVibratingSegment(bx, x2, y, vibAmp, vibPhase / Math.max(0.18, 1 - t), stringColor);
+
+    // Movable Mechanical Bridge Saddle
+    ctx.save();
+    ctx.translate(bx, y);
+
+    // Shadow
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.fillRect(-11, -12, 22, 28);
+
+    // Brass saddle body
+    const saddleGrad = ctx.createLinearGradient(-10, -14, 10, 14);
+    saddleGrad.addColorStop(0, locked ? "#32a875" : isSelected ? "#f0aa42" : "#9c6d41");
+    saddleGrad.addColorStop(1, locked ? "#16573b" : "#4a301c");
+    ctx.fillStyle = saddleGrad;
+    ctx.strokeStyle = locked ? "#7bffca" : isSelected ? "#ffe89e" : "#caa06e";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(-10, -14, 20, 28, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Pointer needle down to ruler
+    ctx.fillStyle = "#ffe89e";
+    ctx.beginPath();
+    ctx.moveTo(-4, 14);
+    ctx.lineTo(4, 14);
+    ctx.lineTo(0, 21);
+    ctx.closePath();
+    ctx.fill();
+
+    // Rotating mini cogwheel on bridge
+    ctx.save();
+    ctx.rotate(gearAngle);
+    ctx.strokeStyle = "#261710";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-5.5, 0);
+    ctx.lineTo(5.5, 0);
+    ctx.moveTo(0, -5.5);
+    ctx.lineTo(0, 5.5);
+    ctx.stroke();
+    ctx.restore();
+
+    // Center glowing jewel
+    ctx.fillStyle = locked ? "#63ffba" : res.isTargetMatch ? "#fff3a6" : "#ff6a1a";
+    ctx.beginPath();
+    ctx.arc(0, -8, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawVibratingSegment(sx, ex, y, amp, phase, color) {
+    const segLen = ex - sx;
+    if (segLen <= 2) return;
+    const steps = Math.max(14, Math.floor(segLen / 8));
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.6;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const px = sx + u * segLen;
+      const env = Math.sin(u * Math.PI);
+      const py = y + Math.sin(phase) * amp * env;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
 })();
