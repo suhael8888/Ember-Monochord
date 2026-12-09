@@ -145,5 +145,68 @@
       ]
     },
 
+    // LEVEL 5: QUENCHING TROUGH CROSSING
+    {
+      id: 5,
+      name: "Quenching Trough Crossing",
+      subtitle: "Three tiered conveyor lanes guarded by swirling soot",
+      tutorial: false,
+      timeLimit: 115,
+      strings: [
+        { target: [1, 4], startT: 0.75 },
+        { target: [4, 1], startT: 0.20 },
+        { target: [3, 5], startT: 0.78 },
+        { target: [2, 3], startT: 0.15 }
+      ],
+      belts: [
+        { x: 145, y: 374, w: 660, h: 36, dir: -1, speed: 115 },
+        { x: 145, y: 444, w: 660, h: 36, dir: -1, speed: 195 }, // Reverses to +1 on 3rd
+        { x: 145, y: 514, w: 660, h: 36, dir: 1, speed: 105 }
+      ],
+      furnaces: [
+        { x: 190, y: 342, scale: 0.9 },
+        { x: 480, y: 342, scale: 1.0 },
+        { x: 770, y: 342, scale: 0.9 }
+      ],
+      drafts: [
+        { type: "patrol", x1: 240, y1: 392, x2: 740, y2: 392, speed: 135, r: 20, phase: 0.0 },
+        { type: "patrol", x1: 740, y1: 462, x2: 240, y2: 462, speed: 142, r: 20, phase: 1.0 },
+        { type: "patrol", x1: 260, y1: 532, x2: 720, y2: 532, speed: 130, r: 20, phase: 2.0 },
+        { type: "orbit", cx: 485, cy: 462, rx: 120, ry: 72, angularSpeed: 1.5, r: 20, phase: 0.4 }
+      ]
+    },
+
+    // LEVEL 6: ANVIL RESONANCE
+    {
+      id: 6,
+      name: "Anvil Resonance",
+      subtitle: "Five harmonic strings amid cross-drafting furnace winds",
+      tutorial: false,
+      timeLimit: 120,
+      strings: [
+        { target: [1, 2], startT: 0.80 },
+        { target: [3, 2], startT: 0.22 },
+        { target: [1, 5], startT: 0.75 },
+        { target: [4, 3], startT: 0.18 },
+        { target: [5, 3], startT: 0.20 }
+      ],
+      belts: [
+        { x: 145, y: 374, w: 660, h: 36, dir: -1, speed: 195 }, // Flips +1 at 3rd
+        { x: 145, y: 444, w: 660, h: 36, dir: 1, speed: 115 },
+        { x: 145, y: 514, w: 660, h: 36, dir: -1, speed: 195 }  // Flips +1 at 3rd
+      ],
+      furnaces: [
+        { x: 200, y: 342, scale: 0.9 },
+        { x: 480, y: 342, scale: 1.0 },
+        { x: 760, y: 342, scale: 0.9 }
+      ],
+      drafts: [
+        { type: "patrol", x1: 290, y1: 370, x2: 290, y2: 554, speed: 138, r: 21, phase: 0.0 },
+        { type: "patrol", x1: 480, y1: 554, x2: 480, y2: 370, speed: 145, r: 21, phase: 0.9 },
+        { type: "patrol", x1: 670, y1: 370, x2: 670, y2: 554, speed: 148, r: 21, phase: 1.7 },
+        { type: "orbit", cx: 520, cy: 462, rx: 190, ry: 55, angularSpeed: -1.35, r: 21, phase: 0.3 }
+      ]
+    },
+
   ];
 })();
