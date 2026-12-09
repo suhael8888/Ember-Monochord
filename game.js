@@ -1356,4 +1356,65 @@
     ctx.strokeRect(818, 358, 116, 210);
   }
 
+  function drawFurnace(x, y, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    const pulse = 0.85 + 0.15 * Math.sin(state.globalTime * 7 + x);
+
+    // Warm radial glow
+    const glow = ctx.createRadialGradient(0, -18, 8, 0, -18, 95);
+    glow.addColorStop(0, `rgba(255, 120, 30, ${0.34 * pulse})`);
+    glow.addColorStop(1, "rgba(255, 60, 0, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, -18, 95, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Chimney pipe
+    ctx.fillStyle = "#1d1513";
+    ctx.strokeStyle = "#453127";
+    ctx.lineWidth = 2;
+    ctx.fillRect(-16, -78, 32, 36);
+    ctx.strokeRect(-16, -78, 32, 36);
+
+    // Arched stone hearth
+    ctx.fillStyle = "#2b1e19";
+    ctx.beginPath();
+    ctx.moveTo(-36, 4);
+    ctx.lineTo(-36, -34);
+    ctx.arc(0, -34, 36, Math.PI, 0);
+    ctx.lineTo(36, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Fire mouth arch
+    ctx.fillStyle = "#110806";
+    ctx.beginPath();
+    ctx.moveTo(-22, 2);
+    ctx.lineTo(-22, -24);
+    ctx.arc(0, -24, 22, Math.PI, 0);
+    ctx.lineTo(22, 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Animated layered flames
+    for (let layer = 0; layer < 3; layer++) {
+      const colors = ["#ff3300", "#ff841f", "#ffe570"];
+      const w = 19 - layer * 5;
+      const h = (30 - layer * 7) * (0.92 + 0.14 * Math.sin(state.globalTime * (9 + layer * 3) + x));
+      ctx.fillStyle = colors[layer];
+      ctx.beginPath();
+      ctx.moveTo(-w, 1);
+      ctx.quadraticCurveTo(-w * 0.5, -h * 0.65, Math.sin(state.globalTime * 10 + layer) * 3, -h);
+      ctx.quadraticCurveTo(w * 0.5, -h * 0.65, w, 1);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
 })();
