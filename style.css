@@ -269,3 +269,105 @@ kbd {
   color: #63ffba;
 }
 
+/* ======================== OVERLAYS ======================== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: radial-gradient(circle at 50% 45%, rgba(28, 16, 12, 0.52), rgba(7, 5, 4, 0.84));
+  backdrop-filter: blur(2.5px);
+  z-index: 10;
+}
+
+.overlay.active {
+  display: flex;
+}
+
+.menu-card, .modal-card {
+  width: min(500px, 95%);
+  background: linear-gradient(175deg, rgba(31, 21, 17, 0.95), rgba(15, 10, 8, 0.97));
+  border: 1px solid #55382a;
+  border-top: 2px solid var(--forge-orange);
+  border-radius: 16px;
+  padding: 26px 28px;
+  text-align: center;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.88),
+    0 0 40px rgba(255, 106, 26, 0.16);
+}
+
+.modal-card.wide {
+  width: min(760px, 96%);
+  padding: 22px 24px;
+}
+
+.modal-card.danger {
+  border-top-color: var(--forge-red);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 36px rgba(255, 42, 0, 0.22);
+}
+
+.modal-card.victory {
+  border-top-color: var(--forge-gold);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 44px rgba(255, 200, 69, 0.24);
+}
+
+.menu-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--forge-gold);
+  margin-bottom: 8px;
+}
+
+.game-title {
+  font-size: clamp(28px, 4.4vw, 42px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  color: #fff2e4;
+  text-shadow: 0 2px 18px rgba(255, 106, 26, 0.45);
+}
+
+.game-title span {
+  background: linear-gradient(90deg, #ffc845, #ff6a1a, #ff3300);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.game-subtitle {
+  margin-top: 10px;
+  font-size: 15px;
+  font-style: italic;
+  color: #d8c2b0;
+  letter-spacing: 0.04em;
+}
+
+.menu-actions {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.menu-footer {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid #38261e;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
