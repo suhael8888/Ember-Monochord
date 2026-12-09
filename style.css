@@ -1,0 +1,42 @@
+:root {
+  --bg-charcoal: #0b0908;
+  --bg-iron: #171210;
+  --bg-panel: rgba(22, 16, 14, 0.94);
+  --border-iron: #3b2a22;
+  --forge-orange: #ff6a1a;
+  --forge-red: #ff2a00;
+  --forge-gold: #ffc845;
+  --forge-emerald: #3ee89c;
+  --text-main: #f6ede4;
+  --text-muted: #aa9688;
+  --font-display: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 35%, #23140e 0%, #0b0908 78%);
+  color: var(--text-main);
+  font-family: var(--font-display);
+  overflow: hidden;
+}
+
+#app-shell {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  gap: 8px;
+}
+
