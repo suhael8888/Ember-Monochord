@@ -371,3 +371,63 @@ kbd {
   color: var(--text-muted);
 }
 
+/* ======================== BUTTONS ======================== */
+.primary-btn, .secondary-btn, .ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #ff7e26, #e63900);
+  color: #fff8f0;
+  border-color: #ffae52;
+  box-shadow: 0 6px 20px rgba(255, 90, 20, 0.45);
+}
+
+.primary-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 8px 26px rgba(255, 110, 30, 0.65);
+}
+
+.secondary-btn {
+  background: linear-gradient(180deg, #2d201a, #1d1410);
+  color: var(--text-main);
+  border-color: #543a2d;
+}
+
+.secondary-btn:hover {
+  border-color: var(--forge-gold);
+  box-shadow: 0 0 14px rgba(255, 200, 69, 0.22);
+  transform: translateY(-1px);
+}
+
+.ghost-btn {
+  background: rgba(18, 12, 10, 0.72);
+  color: #e4d3c5;
+  border-color: #3d2a21;
+}
+
+.ghost-btn:hover {
+  border-color: var(--forge-orange);
+  color: #fff;
+}
+
+.glow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff2a6;
+  box-shadow: 0 0 10px #fff2a6;
+}
+
