@@ -208,5 +208,72 @@
       ]
     },
 
+    // LEVEL 7: SLAG-RIVER SYMPHONY
+    {
+      id: 7,
+      name: "Slag-River Symphony",
+      subtitle: "High-ratio intervals under swirling charcoal vortices",
+      tutorial: false,
+      timeLimit: 120,
+      strings: [
+        { target: [1, 3], startT: 0.80 },
+        { target: [5, 1], startT: 0.20 },
+        { target: [2, 5], startT: 0.78 },
+        { target: [3, 4], startT: 0.14 },
+        { target: [1, 6], startT: 0.76 }
+      ],
+      belts: [
+        { x: 145, y: 374, w: 660, h: 36, dir: -1, speed: 135 },
+        { x: 145, y: 444, w: 660, h: 36, dir: -1, speed: 200 },
+        { x: 145, y: 514, w: 660, h: 36, dir: -1, speed: 145 }
+      ],
+      furnaces: [
+        { x: 220, y: 342, scale: 0.95 },
+        { x: 480, y: 342, scale: 1.05 },
+        { x: 740, y: 342, scale: 0.95 }
+      ],
+      drafts: [
+        { type: "orbit", cx: 330, cy: 462, rx: 110, ry: 78, angularSpeed: 1.7, r: 21, phase: 0.0 },
+        { type: "orbit", cx: 630, cy: 462, rx: 110, ry: 78, angularSpeed: -1.7, r: 21, phase: 1.5 },
+        { type: "patrol", x1: 210, y1: 392, x2: 750, y2: 392, speed: 150, r: 20, phase: 0.5 },
+        { type: "patrol", x1: 750, y1: 532, x2: 210, y2: 532, speed: 150, r: 20, phase: 2.1 },
+        { type: "patrol", x1: 480, y1: 370, x2: 480, y2: 554, speed: 135, r: 20, phase: 0.9 }
+      ]
+    },
+
+    // LEVEL 8: CRUCIBLE OVERDRIVE (6 strings -> 2 reversals!)
+    {
+      id: 8,
+      name: "Crucible Overdrive",
+      subtitle: "Six strings trigger TWO full conveyor reversals — stay sharp!",
+      tutorial: false,
+      timeLimit: 130,
+      strings: [
+        { target: [1, 1], startT: 0.16 },
+        { target: [1, 4], startT: 0.78 },
+        { target: [3, 2], startT: 0.18 },
+        { target: [5, 2], startT: 0.22 },
+        { target: [3, 5], startT: 0.80 },
+        { target: [4, 5], startT: 0.16 }
+      ],
+      belts: [
+        { x: 145, y: 374, w: 660, h: 36, dir: 1, speed: 130 },  // Flips -1 at 3rd, back to +1 at 6th!
+        { x: 145, y: 444, w: 660, h: 36, dir: 1, speed: 200 },  // Flips -1 at 3rd, back to +1 at 6th!
+        { x: 145, y: 514, w: 660, h: 36, dir: -1, speed: 120 }
+      ],
+      furnaces: [
+        { x: 180, y: 342, scale: 0.95 },
+        { x: 480, y: 342, scale: 1.08 },
+        { x: 780, y: 342, scale: 0.95 }
+      ],
+      drafts: [
+        { type: "patrol", x1: 230, y1: 392, x2: 730, y2: 392, speed: 158, r: 21, phase: 0.2 },
+        { type: "patrol", x1: 730, y1: 462, x2: 230, y2: 462, speed: 162, r: 21, phase: 1.4 },
+        { type: "patrol", x1: 230, y1: 532, x2: 730, y2: 532, speed: 156, r: 21, phase: 2.5 },
+        { type: "orbit", cx: 380, cy: 462, rx: 95, ry: 76, angularSpeed: 1.85, r: 20, phase: 0.0 },
+        { type: "orbit", cx: 610, cy: 462, rx: 95, ry: 76, angularSpeed: -1.85, r: 20, phase: 1.6 }
+      ]
+    },
+
   ];
 })();
