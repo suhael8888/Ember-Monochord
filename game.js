@@ -275,5 +275,78 @@
       ]
     },
 
+    // LEVEL 9: OBSIDIAN CHORD
+    {
+      id: 9,
+      name: "Obsidian Chord",
+      subtitle: "Precision sixths and sevenths amidst tempestuous ash drafts",
+      tutorial: false,
+      timeLimit: 135,
+      strings: [
+        { target: [6, 1], startT: 0.22 },
+        { target: [2, 3], startT: 0.80 },
+        { target: [5, 3], startT: 0.16 },
+        { target: [1, 5], startT: 0.78 },
+        { target: [4, 3], startT: 0.18 },
+        { target: [2, 5], startT: 0.82 }
+      ],
+      belts: [
+        { x: 145, y: 374, w: 660, h: 36, dir: 1, speed: 205 },
+        { x: 145, y: 444, w: 660, h: 36, dir: -1, speed: 140 },
+        { x: 145, y: 514, w: 660, h: 36, dir: 1, speed: 205 }
+      ],
+      furnaces: [
+        { x: 170, y: 342, scale: 0.95 },
+        { x: 375, y: 342, scale: 1.0 },
+        { x: 585, y: 342, scale: 1.0 },
+        { x: 790, y: 342, scale: 0.95 }
+      ],
+      drafts: [
+        { type: "patrol", x1: 270, y1: 370, x2: 270, y2: 554, speed: 155, r: 21, phase: 0.0 },
+        { type: "patrol", x1: 420, y1: 554, x2: 420, y2: 370, speed: 160, r: 21, phase: 1.1 },
+        { type: "patrol", x1: 560, y1: 370, x2: 560, y2: 554, speed: 165, r: 21, phase: 2.0 },
+        { type: "patrol", x1: 700, y1: 554, x2: 700, y2: 370, speed: 160, r: 21, phase: 0.5 },
+        { type: "orbit", cx: 480, cy: 462, rx: 220, ry: 68, angularSpeed: 1.65, r: 22, phase: 0.7 },
+        { type: "orbit", cx: 480, cy: 462, rx: 220, ry: 68, angularSpeed: 1.65, r: 22, phase: 3.84 }
+      ]
+    },
+
+    // LEVEL 10: HEART OF THE CINDER-HEARTH
+    {
+      id: 10,
+      name: "Heart of the Cinder-Hearth",
+      subtitle: "Master the grand six-string forge and escape the inferno",
+      tutorial: false,
+      timeLimit: 145,
+      strings: [
+        { target: [1, 6], startT: 0.78 },
+        { target: [5, 2], startT: 0.16 },
+        { target: [3, 5], startT: 0.82 },
+        { target: [4, 3], startT: 0.15 },
+        { target: [2, 5], startT: 0.78 },
+        { target: [6, 1], startT: 0.20 }
+      ],
+      belts: [
+        { x: 145, y: 374, w: 660, h: 36, dir: 1, speed: 210 },
+        { x: 145, y: 444, w: 660, h: 36, dir: 1, speed: 210 },
+        { x: 145, y: 514, w: 660, h: 36, dir: 1, speed: 155 }
+      ],
+      furnaces: [
+        { x: 170, y: 342, scale: 1.0 },
+        { x: 375, y: 342, scale: 1.08 },
+        { x: 585, y: 342, scale: 1.08 },
+        { x: 790, y: 342, scale: 1.0 }
+      ],
+      drafts: [
+        { type: "patrol", x1: 220, y1: 392, x2: 750, y2: 392, speed: 175, r: 22, phase: 0.0 },
+        { type: "patrol", x1: 750, y1: 462, x2: 220, y2: 462, speed: 180, r: 22, phase: 1.2 },
+        { type: "patrol", x1: 220, y1: 532, x2: 750, y2: 532, speed: 175, r: 22, phase: 2.3 },
+        { type: "patrol", x1: 350, y1: 370, x2: 350, y2: 554, speed: 162, r: 21, phase: 0.4 },
+        { type: "patrol", x1: 615, y1: 554, x2: 615, y2: 370, speed: 168, r: 21, phase: 1.8 },
+        { type: "orbit", cx: 485, cy: 462, rx: 165, ry: 75, angularSpeed: -2.0, r: 22, phase: 0.6 },
+        { type: "orbit", cx: 485, cy: 462, rx: 165, ry: 75, angularSpeed: -2.0, r: 22, phase: 3.74 }
+      ]
+    }
   ];
+
 })();
