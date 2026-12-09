@@ -506,4 +506,47 @@
     }
   }
 
+  // --------------------------------------------------------------------------
+  // RATIO CALCULATION HELPERS
+  // --------------------------------------------------------------------------
+  function evaluateRatio(t, targetPair) {
+    const targetT = targetPair[0] / (targetPair[0] + targetPair[1]);
+    const targetErr = Math.abs(t - targetT);
+    const isTargetMatch = targetErr <= RATIO_TOLERANCE;
+
+    let best = KNOWN_RATIOS[0];
+    let bestDist = Infinity;
+    for (const r of KNOWN_RATIOS) {
+      const d = Math.abs(t - r.t);
+      if (d < bestDist) {
+        bestDist = d;
+        best = r;
+      }
+    }
+
+    const leftPct = Math.round(t * 100);
+    const rightPct = 100 - leftPct;
+    const exact = bestDist <= RATIO_TOLERANCE;
+    const label = isTargetMatch
+      ? `${targetPair[0]} : ${targetPair[1]}`
+      : exact
+      ? `${best.a} : ${best.b}`
+      : `~${best.a}:${best.b} (${leftPct}:${rightPct})`;
+
+    return {
+      isTargetMatch,
+      exact,
+      targetErr,
+      label,
+      nearestLabel: `${best.a}:${best.b}`
+    };
+  }
+
+  function formatTimer(sec) {
+    const clamped = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(clamped / 60);
+    const s = clamped % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
 })();
