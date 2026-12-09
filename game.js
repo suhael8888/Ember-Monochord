@@ -655,4 +655,44 @@
     }
   }
 
+  function showChip(text, tone = "normal", duration = 2.4) {
+    state.chipText = text;
+    state.chipTone = tone;
+    state.chipTimer = duration;
+    selectionChip.textContent = text;
+    selectionChip.classList.remove("hidden", "error", "success");
+    if (tone === "error") selectionChip.classList.add("error");
+    if (tone === "success") selectionChip.classList.add("success");
+  }
+
+  function updateSoundButtons() {
+    const on = audio.enabled;
+    document.getElementById("menu-sound-state").textContent = on ? "ON" : "OFF";
+    document.getElementById("pause-sound-state").textContent = on ? "ON" : "OFF";
+    hudSoundTxt.textContent = on ? "ON" : "OFF";
+    hudSoundIco.innerHTML = on ? "&#128266;" : "&#128263;";
+    btnHudSound.classList.toggle("muted", !on);
+  }
+
+  function toggleSound() {
+    audio.enabled = !audio.enabled;
+    updateSoundButtons();
+  }
+
+  function buildLevelGrid() {
+    const grid = document.getElementById("level-grid");
+    grid.innerHTML = "";
+    LEVELS.forEach((lvl, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "level-tile" + (state.clearedLevels.has(lvl.id) ? " cleared" : "");
+      btn.innerHTML = `
+        <span class="lvl-num">${lvl.id}</span>
+        <span class="lvl-name">${lvl.name}</span>
+        <span class="lvl-meta">${lvl.strings.length} Strings &bull; ${lvl.drafts.length} Drafts</span>
+      `;
+      btn.addEventListener("click", () => startLevel(idx, true));
+      grid.appendChild(btn);
+    });
+  }
+
 })();
