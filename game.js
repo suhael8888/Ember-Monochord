@@ -790,4 +790,28 @@
     syncHUD();
   }
 
+  // --------------------------------------------------------------------------
+  // PARTICLES & FLOATING FEEDBACK
+  // --------------------------------------------------------------------------
+  function spawnParticles(x, y, count, color, speed = 90, life = 0.7, upward = false) {
+    for (let i = 0; i < count; i++) {
+      const ang = upward ? -Math.PI * 0.5 + (Math.random() - 0.5) * 1.4 : Math.random() * Math.PI * 2;
+      const spd = speed * (0.4 + Math.random() * 0.85);
+      state.particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 1.8 + Math.random() * 2.8,
+        color,
+        life,
+        maxLife: life
+      });
+    }
+  }
+
+  function addFloatText(x, y, text, color = "#ffc845") {
+    state.floatTexts.push({ x, y, text, color, life: 1.25, maxLife: 1.25 });
+  }
+
 })();
