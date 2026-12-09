@@ -695,4 +695,99 @@
     });
   }
 
+  // --------------------------------------------------------------------------
+  // LEVEL INITIALIZATION
+  // --------------------------------------------------------------------------
+  function computeStringLayout(count) {
+    const layouts = [];
+    if (count <= 3) {
+      const x1 = 170;
+      const x2 = 790;
+      const startY = count === 2 ? 140 : 104;
+      const gapY = count === 2 ? 105 : 82;
+      for (let i = 0; i < count; i++) {
+        layouts.push({ x1, x2, y: startY + i * gapY });
+      }
+    } else {
+      const rows = Math.ceil(count / 2);
+      const startY = rows === 2 ? 132 : 102;
+      const gapY = rows === 2 ? 112 : 84;
+      for (let i = 0; i < count; i++) {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const x1 = col === 0 ? 64 : 508;
+        const x2 = col === 0 ? 452 : 896;
+        layouts.push({ x1, x2, y: startY + row * gapY });
+      }
+    }
+    return layouts;
+  }
+
+  function startLevel(idx, resetScore = false) {
+    state.levelIdx = idx;
+    if (resetScore) state.score = 0;
+    state.levelStartScore = state.score;
+
+    const lvl = LEVELS[idx];
+    state.lives = state.maxLives;
+    state.timeLeft = lvl.timeLimit;
+    state.activations = 0;
+    state.conveyorFlips = 0;
+    state.controlMode = "BRIDGE";
+    state.selectedStringIdx = 0;
+    state.draggingIdx = -1;
+    state.exitUnlocked = false;
+    state.gateOpenProgress = 0;
+    state.particles = [];
+    state.floatTexts = [];
+    state.shakeTimer = 0;
+
+    const layouts = computeStringLayout(lvl.strings.length);
+    state.strings = lvl.strings.map((s, i) => ({
+      index: i,
+      x1: layouts[i].x1,
+      x2: layouts[i].x2,
+      y: layouts[i].y,
+      t: s.startT,
+      target: s.target,
+      locked: false,
+      vibAmp: 5.5,
+      vibPhase: i * 1.4,
+      gearAngle: s.startT * Math.PI * 6,
+      flashTimer: 0,
+      flashColor: "#ffc845"
+    }));
+
+    state.belts = lvl.belts.map((b) => ({
+      ...b,
+      offset: 0,
+      reverseFlash: 0
+    }));
+
+    state.furnaces = lvl.furnaces.map((f) => ({ ...f }));
+
+    state.drafts = lvl.drafts.map((d) => ({
+      ...d,
+      x: d.type === "patrol" ? d.x1 : d.cx,
+      y: d.type === "patrol" ? d.y1 : d.cy,
+      t: d.phase || 0,
+      swirl: 0
+    }));
+
+    state.player = {
+      x: 82,
+      y: 462,
+      r: 17,
+      facing: 1,
+      walkPhase: 0,
+      invulnTimer: 0,
+      hurtFlash: 0,
+      moveTarget: null
+    };
+
+    setScreen(GAME_STATES.PLAYING);
+    showChip(`Level ${lvl.id}: ${lvl.name} — Tune String 1 to ${lvl.strings[0].target[0]}:${lvl.strings[0].target[1]}`, "normal", 3.4);
+    syncHUD();
+  }
+
 })();
