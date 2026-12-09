@@ -520,3 +520,89 @@ kbd {
   color: var(--forge-gold);
 }
 
+/* ======================== LEVEL GRID ======================== */
+.level-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.level-tile {
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #271b16, #18100d);
+  border: 1px solid #493327;
+  color: var(--text-main);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.level-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--forge-orange);
+  box-shadow: 0 0 16px rgba(255, 106, 26, 0.3);
+}
+
+.level-tile.cleared {
+  border-color: rgba(255, 200, 69, 0.65);
+}
+
+.level-tile .lvl-num {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--forge-gold);
+}
+
+.level-tile .lvl-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: #e6d4c4;
+  line-height: 1.2;
+}
+
+.level-tile .lvl-meta {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ======================== HOW TO PLAY ======================== */
+.howto-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  text-align: left;
+}
+
+.howto-item {
+  background: rgba(12, 8, 7, 0.72);
+  border: 1px solid #38271e;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.howto-item h3 {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--forge-gold);
+  margin-bottom: 6px;
+}
+
+.howto-item p, .controls-list li {
+  font-size: 12px;
+  line-height: 1.48;
+  color: #ddcbba;
+}
+
+.controls-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
