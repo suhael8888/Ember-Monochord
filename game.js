@@ -349,4 +349,71 @@
     }
   ];
 
+  // --------------------------------------------------------------------------
+  // WEB AUDIO SOUND ENGINE (Zero external assets)
+  // --------------------------------------------------------------------------
+  class ForgeAudio {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+    }
+
+    ensureCtx() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    playPluck(t) {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      // Frequencies inversely proportional to left & right string lengths
+      const base = 130;
+      const f1 = Math.min(980, base / Math.max(0.12, t));
+      const f2 = Math.min(980, base / Math.max(0.12, 1 - t));
+      [f1, f2].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = idx === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.58);
+      });
+    }
+
+    playLockSuccess(t) {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      this.playPluck(t);
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.055);
+        gain.gain.setValueAtTime(0.001, now + i * 0.055);
+        gain.gain.linearRampToValueAtTime(0.09, now + i * 0.055 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.055);
+        osc.stop(now + i * 0.055 + 0.45);
+      });
+    }
+
+    playError() {
+      const ctx = this.ensureCtx();
+  }
 })();
