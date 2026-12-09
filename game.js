@@ -1913,4 +1913,143 @@
     drawParticles();
   }
 
+  // --------------------------------------------------------------------------
+  // INPUT HANDLING (KEYBOARD & MOUSE)
+  // --------------------------------------------------------------------------
+  function getCanvasPos(evt) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((evt.clientX - rect.left) / rect.width) * W,
+      y: ((evt.clientY - rect.top) / rect.height) * H
+    };
+  }
+
+  function findStringAt(pos) {
+    for (let i = 0; i < state.strings.length; i++) {
+      const s = state.strings[i];
+      if (pos.x >= s.x1 - 24 && pos.x <= s.x2 + 24 && pos.y >= s.y - 34 && pos.y <= s.y + 34) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  canvas.addEventListener("mousedown", (e) => {
+    if (state.screen !== GAME_STATES.PLAYING) return;
+    const pos = getCanvasPos(e);
+    const sIdx = findStringAt(pos);
+    if (sIdx !== -1) {
+      state.selectedStringIdx = sIdx;
+      state.controlMode = "BRIDGE";
+      const s = state.strings[sIdx];
+      if (!s.locked) {
+        state.draggingIdx = sIdx;
+        s.t = Math.max(0.08, Math.min(0.92, (pos.x - s.x1) / (s.x2 - s.x1)));
+        s.gearAngle = s.t * Math.PI * 6;
+        s.vibAmp = 8;
+        audio.playPluck(s.t);
+      }
+      syncHUD();
+    } else if (pos.y >= 344) {
+      // Clicked on workshop floor -> walk blacksmith smoothly there
+      state.player.moveTarget = {
+        x: Math.max(48, Math.min(912, pos.x)),
+        y: Math.max(368, Math.min(556, pos.y))
+      };
+    }
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    if (state.screen !== GAME_STATES.PLAYING) return;
+    const pos = getCanvasPos(e);
+    if (state.draggingIdx !== -1) {
+      const s = state.strings[state.draggingIdx];
+      if (s && !s.locked) {
+        const nextT = Math.max(0.08, Math.min(0.92, (pos.x - s.x1) / (s.x2 - s.x1)));
+        s.gearAngle += (nextT - s.t) * 20;
+        s.t = nextT;
+        s.vibAmp = 7.5;
+        if (state.pluckCooldown <= 0) {
+          audio.playPluck(s.t);
+          state.pluckCooldown = 0.22;
+        }
+        syncHUD();
+      }
+    } else {
+      const hov = findStringAt(pos);
+      canvas.style.cursor = hov !== -1 || pos.y >= 344 ? "pointer" : "default";
+    }
+  });
+
+  window.addEventListener("mouseup", () => {
+    state.draggingIdx = -1;
+  });
+
+  canvas.addEventListener("dblclick", (e) => {
+    if (state.screen !== GAME_STATES.PLAYING) return;
+    const pos = getCanvasPos(e);
+    const sIdx = findStringAt(pos);
+    if (sIdx !== -1) {
+      state.selectedStringIdx = sIdx;
+      confirmSelectedBridge();
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    state.keys.add(e.code);
+
+    if (e.code === "KeyM") {
+      toggleSound();
+      return;
+    }
+
+    if (e.code === "KeyP" || e.code === "Escape") {
+      if (state.screen === GAME_STATES.PLAYING) {
+        document.getElementById("pause-level-name").textContent = `Level ${LEVELS[state.levelIdx].id} — ${LEVELS[state.levelIdx].name}`;
+        setScreen(GAME_STATES.PAUSED);
+      } else if (state.screen === GAME_STATES.PAUSED) {
+        setScreen(GAME_STATES.PLAYING);
+      }
+      return;
+    }
+
+    if (state.screen !== GAME_STATES.PLAYING) return;
+
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "Tab"].includes(e.code)) {
+      e.preventDefault();
+    }
+
+    if (e.code === "Space") {
+      confirmSelectedBridge();
+    } else if (e.code === "KeyR") {
+      startLevel(state.levelIdx, false);
+    } else if (e.code === "Tab" || e.code === "KeyF") {
+      state.controlMode = state.controlMode === "BRIDGE" ? "WALK" : "BRIDGE";
+      showChip(
+        state.controlMode === "WALK" ? "Walk Mode: Move blacksmith with WASD / Arrows" : "Bridge Mode: Slide bridge with A/D or Arrows",
+        "normal",
+        1.8
+      );
+    } else if (e.code === "KeyQ") {
+      state.selectedStringIdx = (state.selectedStringIdx - 1 + state.strings.length) % state.strings.length;
+      state.controlMode = "BRIDGE";
+      syncHUD();
+    } else if (e.code === "KeyE") {
+      state.selectedStringIdx = (state.selectedStringIdx + 1) % state.strings.length;
+      state.controlMode = "BRIDGE";
+      syncHUD();
+    } else if (/^Digit[1-6]$/.test(e.code)) {
+      const idx = parseInt(e.code.replace("Digit", ""), 10) - 1;
+      if (idx < state.strings.length) {
+        state.selectedStringIdx = idx;
+        state.controlMode = "BRIDGE";
+        syncHUD();
+      }
+    }
+  });
+
+  window.addEventListener("keyup", (e) => {
+    state.keys.delete(e.code);
+  });
+
 })();
