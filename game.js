@@ -1214,4 +1214,146 @@
     syncHUD();
   }
 
+  // --------------------------------------------------------------------------
+  // 2D CANVAS RENDERER — DETAILED BLACKSMITH WORKSHOP ART
+  // --------------------------------------------------------------------------
+  function render() {
+    ctx.save();
+
+    if (state.shakeTimer > 0) {
+      const mag = state.shakeIntensity * (state.shakeTimer / 0.35);
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    drawWorkshopBackdrop();
+
+    if (
+      state.screen === GAME_STATES.MENU ||
+      state.screen === GAME_STATES.HOWTO ||
+      state.screen === GAME_STATES.LEVELS
+    ) {
+      renderAnimatedMenuScene();
+      ctx.restore();
+      return;
+    }
+
+    // Furnaces along workshop ledge
+    state.furnaces.forEach((f) => drawFurnace(f.x, f.y, f.scale));
+
+    // Exit Vault Gate
+    drawExitDoor();
+
+    // Conveyor belts
+    state.belts.forEach((b) => drawConveyorBelt(b));
+
+    // Monochord String Nodes
+    state.strings.forEach((s, idx) => drawMonochordString(s, idx));
+
+    // Move Target marker (if mouse-walking)
+    if (state.player.moveTarget) {
+      const mt = state.player.moveTarget;
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 200, 69, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(mt.x, mt.y, 10 + Math.sin(state.globalTime * 8) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Blacksmith character
+    drawBlacksmith(state.player);
+
+    // Charcoal drafts
+    state.drafts.forEach((d) => drawCharcoalDraft(d));
+
+    // Particles & floating texts
+    drawParticles();
+    drawFloatTexts();
+
+    // Subtle control mode badge in corner of canvas
+    drawCanvasStatusBadge();
+
+    ctx.restore();
+  }
+
+  function drawWorkshopBackdrop() {
+    // Stone wall gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, "#15100e");
+    bgGrad.addColorStop(0.55, "#1f1512");
+    bgGrad.addColorStop(1, "#0e0a09");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle masonry brick lines on upper wall
+    ctx.strokeStyle = "rgba(255, 190, 140, 0.04)";
+    ctx.lineWidth = 1;
+    for (let y = 24; y < 345; y += 28) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+      const offset = (Math.floor(y / 28) % 2) * 34;
+      for (let x = offset; x < W; x += 68) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + 28);
+        ctx.stroke();
+      }
+    }
+
+    // Iron ceiling beams & riveted arches
+    ctx.fillStyle = "#120d0b";
+    ctx.fillRect(0, 0, W, 38);
+    ctx.fillStyle = "#2b1d17";
+    ctx.fillRect(0, 38, W, 6);
+    for (let x = 24; x < W; x += 48) {
+      ctx.fillStyle = "#593e31";
+      ctx.beginPath();
+      ctx.arc(x, 22, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Workshop floor stone deck (y = 342..600)
+    const floorGrad = ctx.createLinearGradient(0, 342, 0, H);
+    floorGrad.addColorStop(0, "#241915");
+    floorGrad.addColorStop(1, "#130d0b");
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, 342, W, H - 342);
+
+    // Glowing forge ledge divider
+    ctx.fillStyle = "#3a271f";
+    ctx.fillRect(0, 340, W, 8);
+    ctx.fillStyle = "rgba(255, 110, 30, 0.25)";
+    ctx.fillRect(0, 346, W, 2);
+
+    // Floor stone tiles
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.32)";
+    ctx.lineWidth = 1.5;
+    for (let x = 40; x < W; x += 80) {
+      ctx.beginPath();
+      ctx.moveTo(x, 348);
+      ctx.lineTo(x, H);
+      ctx.stroke();
+    }
+    for (let y = 390; y < H; y += 52) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    // Safe Start Alcove & Right Exit Platform markings
+    ctx.fillStyle = "rgba(255, 190, 90, 0.06)";
+    ctx.fillRect(26, 358, 108, 210);
+    ctx.strokeStyle = "rgba(255, 190, 90, 0.18)";
+    ctx.strokeRect(26, 358, 108, 210);
+
+    ctx.fillStyle = "rgba(62, 232, 156, 0.05)";
+    ctx.fillRect(818, 358, 116, 210);
+    ctx.strokeStyle = state.exitUnlocked ? "rgba(62, 232, 156, 0.4)" : "rgba(255, 130, 60, 0.16)";
+    ctx.strokeRect(818, 358, 116, 210);
+  }
+
 })();
