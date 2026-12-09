@@ -953,4 +953,150 @@
     }
   }
 
+  // --------------------------------------------------------------------------
+  // UPDATE LOOP
+  // --------------------------------------------------------------------------
+  function update(dt) {
+    state.globalTime += dt;
+    if (state.pluckCooldown > 0) state.pluckCooldown -= dt;
+
+    if (state.chipTimer > 0) {
+      state.chipTimer -= dt;
+      if (state.chipTimer <= 0) {
+        selectionChip.classList.add("hidden");
+      }
+    }
+
+    // Always animate ambient furnace sparks on Menu / Playing
+    if (Math.random() < 0.35) {
+      const fList =
+        state.screen === GAME_STATES.MENU ||
+        state.screen === GAME_STATES.LEVELS ||
+        state.screen === GAME_STATES.HOWTO
+          ? [{ x: 180, y: 360 }, { x: 780, y: 360 }]
+          : state.furnaces;
+      if (fList.length > 0) {
+        const f = fList[Math.floor(Math.random() * fList.length)];
+        spawnParticles(f.x + (Math.random() - 0.5) * 36, f.y - 14, 1, Math.random() < 0.5 ? "#ff9f43" : "#ff4d1a", 55, 1.1, true);
+      }
+    }
+
+    // Update particles even on menus
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 28 * dt;
+      p.life -= dt;
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+
+    for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatTexts[i];
+      ft.y -= 26 * dt;
+      ft.life -= dt;
+      if (ft.life <= 0) state.floatTexts.splice(i, 1);
+    }
+
+    if (state.screen !== GAME_STATES.PLAYING) return;
+
+    // Screen shake decay
+    if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+
+    // Countdown timer
+    state.timeLeft -= dt;
+    if (state.timeLeft <= 0) {
+      state.timeLeft = 0;
+      triggerGameOver("The forge hearth cooled before you could finish!");
+      return;
+    }
+
+    // Exit door opening animation
+    if (state.exitUnlocked && state.gateOpenProgress < 1) {
+      state.gateOpenProgress = Math.min(1, state.gateOpenProgress + dt * 1.4);
+    }
+
+    // Animate strings & keyboard bridge sliding
+    const str = state.strings[state.selectedStringIdx];
+    const fine = state.keys.has("ShiftLeft") || state.keys.has("ShiftRight");
+    const slideSpeed = fine ? BRIDGE_FINE_SPEED : BRIDGE_SPEED;
+
+    if (state.controlMode === "BRIDGE" && str && !str.locked) {
+      let deltaT = 0;
+      if (state.keys.has("KeyA") || state.keys.has("ArrowLeft")) deltaT -= slideSpeed * dt;
+      if (state.keys.has("KeyD") || state.keys.has("ArrowRight")) deltaT += slideSpeed * dt;
+      if (deltaT !== 0) {
+        str.t = Math.max(0.08, Math.min(0.92, str.t + deltaT));
+        str.gearAngle += deltaT * 22;
+        str.vibAmp = Math.max(str.vibAmp, 7.5);
+        if (state.pluckCooldown <= 0) {
+          audio.playPluck(str.t);
+          state.pluckCooldown = 0.24;
+        }
+      }
+    }
+
+    state.strings.forEach((s) => {
+      s.vibPhase += dt * (18 + (1 / Math.max(0.15, s.t * (1 - s.t))) * 1.5);
+      const targetAmp = s.locked ? 4.8 : 3.2;
+      s.vibAmp += (targetAmp - s.vibAmp) * Math.min(1, dt * 4);
+      if (s.flashTimer > 0) s.flashTimer = Math.max(0, s.flashTimer - dt);
+    });
+
+    // Update conveyor belts
+    state.belts.forEach((b) => {
+      b.offset = (b.offset + b.dir * b.speed * dt) % 36;
+      if (b.reverseFlash > 0) b.reverseFlash = Math.max(0, b.reverseFlash - dt);
+    });
+
+    // Update charcoal drafts
+    state.drafts.forEach((d) => {
+      d.swirl += dt * 4.5;
+      if (d.type === "patrol") {
+        const dx = d.x2 - d.x1;
+        const dy = d.y2 - d.y1;
+        const dist = Math.hypot(dx, dy) || 1;
+        d.t += (d.speed / dist) * dt;
+        const ping = 0.5 - 0.5 * Math.cos(d.t * Math.PI);
+        d.x = d.x1 + dx * ping;
+        d.y = d.y1 + dy * ping;
+      } else if (d.type === "orbit") {
+        d.t += d.angularSpeed * dt;
+        d.x = d.cx + Math.cos(d.t) * d.rx;
+        d.y = d.cy + Math.sin(d.t) * d.ry;
+      }
+      if (Math.random() < 0.25) {
+        spawnParticles(d.x + (Math.random() - 0.5) * 14, d.y + (Math.random() - 0.5) * 14, 1, "#3d3434", 25, 0.45);
+      }
+    });
+
+    // Update player blacksmith movement
+    updatePlayer(dt);
+
+    // Check collisions with charcoal drafts
+    if (state.player.invulnTimer > 0) state.player.invulnTimer -= dt;
+    if (state.player.hurtFlash > 0) state.player.hurtFlash -= dt;
+
+    if (state.player.invulnTimer <= 0) {
+      for (const d of state.drafts) {
+        const dist = Math.hypot(state.player.x - d.x, state.player.y - d.y);
+        if (dist < state.player.r + d.r - 4) {
+          handleDraftHit(d);
+          break;
+        }
+      }
+    }
+
+    // Check Exit Door reach
+    if (state.exitUnlocked) {
+      const distExit = Math.hypot(state.player.x - state.exitDoor.x, state.player.y - state.exitDoor.y);
+      if (distExit < 34) {
+        handleLevelComplete();
+        return;
+      }
+    }
+
+    syncHUD();
+  }
+
 })();
