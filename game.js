@@ -1156,4 +1156,62 @@
     p.y = Math.max(368, Math.min(556, p.y));
   }
 
+  function handleDraftHit(draft) {
+    const p = state.player;
+    state.lives -= 1;
+    p.invulnTimer = 1.6;
+    p.hurtFlash = 0.45;
+    p.moveTarget = null;
+
+    // Knockback away from draft
+    const dx = p.x - draft.x;
+    const dy = p.y - draft.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    p.x = Math.max(48, Math.min(912, p.x + (dx / dist) * 38));
+    p.y = Math.max(368, Math.min(556, p.y + (dy / dist) * 32));
+
+    state.shakeTimer = 0.35;
+    state.shakeIntensity = 8;
+    audio.playHit();
+    spawnParticles(p.x, p.y, 22, "#ff4520", 145, 0.7);
+    addFloatText(p.x, p.y - 24, "-1 LIFE!", "#ff4520");
+
+    if (state.lives <= 0) {
+      triggerGameOver("Charcoal drafts extinguished your forge spirit!");
+    } else {
+      showChip(`Hit by charcoal draft! ${state.lives} ${state.lives === 1 ? "life" : "lives"} left`, "error", 2.2);
+      syncHUD();
+    }
+  }
+
+  function handleLevelComplete() {
+    const timeBonus = Math.round(state.timeLeft * 10);
+    const lifeBonus = state.lives * 150;
+    state.score += timeBonus + lifeBonus;
+    state.clearedLevels.add(LEVELS[state.levelIdx].id);
+    buildLevelGrid();
+
+    if (state.levelIdx === LEVELS.length - 1) {
+      audio.playVictory();
+      document.getElementById("victory-score").textContent = state.score.toLocaleString();
+      setScreen(GAME_STATES.VICTORY);
+    } else {
+      audio.playVictory();
+      document.getElementById("complete-subtitle").textContent = `${LEVELS[state.levelIdx].name} harmonized! (+${timeBonus} time bonus, +${lifeBonus} life bonus)`;
+      document.getElementById("complete-score").textContent = (state.score - state.levelStartScore).toLocaleString();
+      document.getElementById("complete-time").textContent = formatTimer(state.timeLeft);
+      document.getElementById("complete-lives").textContent = `${state.lives} / ${state.maxLives}`;
+      setScreen(GAME_STATES.LEVEL_COMPLETE);
+    }
+    syncHUD();
+  }
+
+  function triggerGameOver(reason) {
+    audio.playHit();
+    document.getElementById("gameover-reason").textContent = reason;
+    document.getElementById("gameover-score").textContent = state.score.toLocaleString();
+    setScreen(GAME_STATES.GAME_OVER);
+    syncHUD();
+  }
+
 })();
