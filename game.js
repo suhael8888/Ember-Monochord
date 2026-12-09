@@ -40,4 +40,29 @@
     }
   })();
 
+  // --------------------------------------------------------------------------
+  // 10 HANDCRAFTED BLACKSMITH WORKSHOP LEVELS
+  // --------------------------------------------------------------------------
+  const LEVELS = [
+    // LEVEL 1: BLACKSMITH TRAINING
+    {
+      id: 1,
+      name: "Blacksmith Training",
+      subtitle: "Slide bridges to divide vibrating strings and unlock the exit",
+      tutorial: true,
+      timeLimit: 90,
+      strings: [
+        { target: [1, 1], startT: 0.22 },
+        { target: [1, 2], startT: 0.72 }
+      ],
+      belts: [
+        { x: 145, y: 442, w: 660, h: 42, dir: 1, speed: 55 }
+      ],
+      furnaces: [
+        { x: 480, y: 342, scale: 1.1 }
+      ],
+      drafts: []
+    },
+
+  ];
 })();
