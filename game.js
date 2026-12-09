@@ -549,4 +549,110 @@
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
 
+  // --------------------------------------------------------------------------
+  // DOM REFERENCES
+  // --------------------------------------------------------------------------
+  const canvas = document.getElementById("game-canvas");
+  const ctx = canvas.getContext("2d");
+
+  const hudEl = document.getElementById("hud");
+  const hudLevel = document.getElementById("hud-level");
+  const hudScore = document.getElementById("hud-score");
+  const hudLives = document.getElementById("hud-lives");
+  const hudTimer = document.getElementById("hud-timer");
+  const hudTargetRatio = document.getElementById("hud-target-ratio");
+  const hudCurrentRatio = document.getElementById("hud-current-ratio");
+  const hudActivations = document.getElementById("hud-activations");
+  const hudConveyor = document.getElementById("hud-conveyor");
+  const hudSoundIco = document.getElementById("hud-sound-ico");
+  const hudSoundTxt = document.getElementById("hud-sound-txt");
+  const btnHudSound = document.getElementById("btn-hud-sound");
+
+  const tutorialStrip = document.getElementById("tutorial-strip");
+  const selectionChip = document.getElementById("selection-chip");
+
+  const screens = {
+    MENU: document.getElementById("screen-menu"),
+    LEVELS: document.getElementById("screen-levels"),
+    HOWTO: document.getElementById("screen-howto"),
+    PAUSED: document.getElementById("screen-pause"),
+    LEVEL_COMPLETE: document.getElementById("screen-complete"),
+    GAME_OVER: document.getElementById("screen-gameover"),
+    VICTORY: document.getElementById("screen-victory")
+  };
+
+  // --------------------------------------------------------------------------
+  // GAME STATE
+  // --------------------------------------------------------------------------
+  const audio = new ForgeAudio();
+
+  const state = {
+    screen: GAME_STATES.MENU,
+    levelIdx: 0,
+    score: 0,
+    levelStartScore: 0,
+    lives: 3,
+    maxLives: 3,
+    timeLeft: 90,
+    activations: 0,
+    conveyorFlips: 0,
+    controlMode: "BRIDGE", // "BRIDGE" | "WALK"
+    selectedStringIdx: 0,
+    draggingIdx: -1,
+    hoverStringIdx: -1,
+    exitUnlocked: false,
+    gateOpenProgress: 0, // 0..1
+    clearedLevels: new Set(),
+    globalTime: 0,
+    shakeTimer: 0,
+    shakeIntensity: 0,
+    chipTimer: 0,
+    chipText: "",
+    chipTone: "normal",
+
+    strings: [],
+    belts: [],
+    furnaces: [],
+    drafts: [],
+    particles: [],
+    floatTexts: [],
+
+    player: {
+      x: 82,
+      y: 462,
+      r: 17,
+      facing: 1,
+      walkPhase: 0,
+      invulnTimer: 0,
+      hurtFlash: 0,
+      moveTarget: null
+    },
+
+    exitDoor: { x: 874, y: 462, w: 54, h: 92 },
+    keys: new Set(),
+    pluckCooldown: 0
+  };
+
+  // --------------------------------------------------------------------------
+  // UI & OVERLAY HELPERS
+  // --------------------------------------------------------------------------
+  function setScreen(nextScreen) {
+    state.screen = nextScreen;
+    Object.values(screens).forEach((el) => el.classList.remove("active"));
+    if (screens[nextScreen]) {
+      screens[nextScreen].classList.add("active");
+    }
+    const inGame =
+      nextScreen === GAME_STATES.PLAYING ||
+      nextScreen === GAME_STATES.PAUSED ||
+      nextScreen === GAME_STATES.LEVEL_COMPLETE ||
+      nextScreen === GAME_STATES.GAME_OVER;
+
+    hudEl.classList.toggle("hidden", !inGame);
+    tutorialStrip.classList.toggle("hidden", nextScreen !== GAME_STATES.PLAYING);
+    if (nextScreen !== GAME_STATES.PLAYING) {
+      selectionChip.classList.add("hidden");
+    }
+  }
+
 })();
