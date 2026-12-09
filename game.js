@@ -1819,4 +1819,98 @@
     ctx.restore();
   }
 
+  function drawCharcoalDraft(d) {
+    ctx.save();
+    ctx.translate(d.x, d.y);
+
+    // Danger outer aura
+    const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, d.r + 10);
+    aura.addColorStop(0, "rgba(255, 65, 20, 0.35)");
+    aura.addColorStop(0.6, "rgba(25, 20, 22, 0.85)");
+    aura.addColorStop(1, "rgba(25, 20, 22, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, d.r + 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Swirling charcoal smoke lobes
+    for (let i = 0; i < 5; i++) {
+      const ang = d.swirl + (i * Math.PI * 2) / 5;
+      const lx = Math.cos(ang) * (d.r * 0.42);
+      const ly = Math.sin(ang) * (d.r * 0.42);
+      ctx.fillStyle = i % 2 === 0 ? "rgba(38, 32, 34, 0.9)" : "rgba(58, 48, 46, 0.85)";
+      ctx.beginPath();
+      ctx.arc(lx, ly, d.r * 0.58, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Glowing ember core
+    ctx.fillStyle = "#ff5a1f";
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5 + Math.sin(d.swirl * 2) * 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    state.particles.forEach((p) => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawFloatTexts() {
+    ctx.save();
+    ctx.font = "bold 13px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    state.floatTexts.forEach((ft) => {
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    });
+    ctx.restore();
+  }
+
+  function drawCanvasStatusBadge() {
+    ctx.save();
+    const isWalk = state.controlMode === "WALK";
+    const text = isWalk ? "MODE: WALK SMITH (Tab to switch)" : "MODE: TUNE BRIDGE (Tab to walk)";
+    ctx.font = "bold 11px 'Segoe UI', sans-serif";
+    const w = ctx.measureText(text).width + 20;
+    ctx.fillStyle = "rgba(15, 11, 9, 0.84)";
+    ctx.strokeStyle = isWalk ? "rgba(62, 232, 156, 0.5)" : "rgba(255, 200, 69, 0.45)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(14, 10, w, 24, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isWalk ? "#63ffba" : "#ffc845";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 24, 22);
+    ctx.restore();
+  }
+
+  function renderAnimatedMenuScene() {
+    // Animated background workshop on Main Menu
+    drawFurnace(175, 342, 1.15);
+    drawFurnace(785, 342, 1.15);
+
+    const demoBelt = { x: 90, y: 458, w: 780, h: 44, dir: 1, offset: state.globalTime * 70, reverseFlash: 0 };
+    drawConveyorBelt(demoBelt);
+
+    const demoStrings = [
+      { index: 0, x1: 150, x2: 810, y: 120, t: 0.5 + 0.14 * Math.sin(state.globalTime * 0.7), target: [1, 1], locked: false, vibAmp: 6, vibPhase: state.globalTime * 22, gearAngle: state.globalTime * 1.5, flashTimer: 0, flashColor: "#ffc845" },
+      { index: 1, x1: 150, x2: 810, y: 215, t: 0.333, target: [1, 2], locked: true, vibAmp: 5.5, vibPhase: state.globalTime * 28, gearAngle: 2, flashTimer: 0, flashColor: "#3ee89c" }
+    ];
+    demoStrings.forEach((ds, i) => drawMonochordString(ds, i));
+
+    drawParticles();
+  }
+
 })();
