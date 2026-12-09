@@ -2052,4 +2052,69 @@
     state.keys.delete(e.code);
   });
 
+  // --------------------------------------------------------------------------
+  // BUTTON BINDINGS
+  // --------------------------------------------------------------------------
+  document.getElementById("btn-play").addEventListener("click", () => startLevel(0, true));
+  document.getElementById("btn-howto").addEventListener("click", () => setScreen(GAME_STATES.HOWTO));
+  document.getElementById("btn-howto-back").addEventListener("click", () => setScreen(GAME_STATES.MENU));
+  document.getElementById("btn-howto-play").addEventListener("click", () => startLevel(0, true));
+  document.getElementById("btn-levels").addEventListener("click", () => {
+    buildLevelGrid();
+    setScreen(GAME_STATES.LEVELS);
+  });
+  document.getElementById("btn-levels-back").addEventListener("click", () => setScreen(GAME_STATES.MENU));
+  document.getElementById("btn-menu-sound").addEventListener("click", toggleSound);
+
+  document.getElementById("btn-hud-restart").addEventListener("click", () => startLevel(state.levelIdx, false));
+  document.getElementById("btn-hud-pause").addEventListener("click", () => {
+    if (state.screen === GAME_STATES.PLAYING) {
+      document.getElementById("pause-level-name").textContent = `Level ${LEVELS[state.levelIdx].id} — ${LEVELS[state.levelIdx].name}`;
+      setScreen(GAME_STATES.PAUSED);
+    } else if (state.screen === GAME_STATES.PAUSED) {
+      setScreen(GAME_STATES.PLAYING);
+    }
+  });
+  document.getElementById("btn-hud-sound").addEventListener("click", toggleSound);
+
+  document.getElementById("btn-resume").addEventListener("click", () => setScreen(GAME_STATES.PLAYING));
+  document.getElementById("btn-pause-restart").addEventListener("click", () => startLevel(state.levelIdx, false));
+  document.getElementById("btn-pause-sound").addEventListener("click", toggleSound);
+  document.getElementById("btn-pause-menu").addEventListener("click", () => setScreen(GAME_STATES.MENU));
+
+  document.getElementById("btn-next-level").addEventListener("click", () => {
+    const nextIdx = Math.min(LEVELS.length - 1, state.levelIdx + 1);
+    startLevel(nextIdx, false);
+  });
+  document.getElementById("btn-replay-level").addEventListener("click", () => {
+    state.score = state.levelStartScore;
+    startLevel(state.levelIdx, false);
+  });
+  document.getElementById("btn-complete-menu").addEventListener("click", () => setScreen(GAME_STATES.MENU));
+
+  document.getElementById("btn-retry").addEventListener("click", () => {
+    state.score = state.levelStartScore;
+    startLevel(state.levelIdx, false);
+  });
+  document.getElementById("btn-gameover-menu").addEventListener("click", () => setScreen(GAME_STATES.MENU));
+
+  document.getElementById("btn-play-again").addEventListener("click", () => startLevel(0, true));
+  document.getElementById("btn-victory-menu").addEventListener("click", () => setScreen(GAME_STATES.MENU));
+
+  // --------------------------------------------------------------------------
+  // MAIN ANIMATION LOOP
+  // --------------------------------------------------------------------------
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  buildLevelGrid();
+  updateSoundButtons();
+  setScreen(GAME_STATES.MENU);
+  requestAnimationFrame(loop);
 })();
