@@ -814,4 +814,97 @@
     state.floatTexts.push({ x, y, text, color, life: 1.25, maxLife: 1.25 });
   }
 
+  // --------------------------------------------------------------------------
+  // BRIDGE ACTIVATION & CONVEYOR REVERSAL
+  // --------------------------------------------------------------------------
+  function selectNextUnlocked(fromIdx = state.selectedStringIdx) {
+    const n = state.strings.length;
+    for (let offset = 1; offset <= n; offset++) {
+      const cand = (fromIdx + offset) % n;
+      if (!state.strings[cand].locked) {
+        state.selectedStringIdx = cand;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function confirmSelectedBridge() {
+    if (state.screen !== GAME_STATES.PLAYING) return;
+    const str = state.strings[state.selectedStringIdx];
+    if (!str) return;
+
+    if (str.locked) {
+      if (!selectNextUnlocked(state.selectedStringIdx)) {
+        state.controlMode = "WALK";
+        showChip("All strings locked! Walk the blacksmith to the Exit Gate →", "success", 2.8);
+      }
+      return;
+    }
+
+    const res = evaluateRatio(str.t, str.target);
+    const bx = str.x1 + str.t * (str.x2 - str.x1);
+
+    if (res.isTargetMatch) {
+      // Snap cleanly to exact target ratio
+      const exactT = str.target[0] / (str.target[0] + str.target[1]);
+      str.t = exactT;
+      str.locked = true;
+      str.vibAmp = 10;
+      str.flashTimer = 0.65;
+      str.flashColor = "#3ee89c";
+
+      const accuracyBonus = Math.round(Math.max(0, 1 - res.targetErr / RATIO_TOLERANCE) * 100);
+      const pts = 250 + accuracyBonus;
+      state.score += pts;
+      state.activations += 1;
+
+      audio.playLockSuccess(str.t);
+      spawnParticles(bx, str.y, 24, "#ffc845", 130, 0.8);
+      spawnParticles(bx, str.y, 14, "#3ee89c", 95, 0.7);
+      addFloatText(bx, str.y - 18, `LOCKED ${str.target[0]}:${str.target[1]}! +${pts}`, "#3ee89c");
+
+      // EVERY 3RD SUCCESSFUL ACTIVATION REVERSES CONVEYOR BELTS!
+      if (state.activations % 3 === 0) {
+        state.conveyorFlips += 1;
+        state.belts.forEach((b) => {
+          b.dir *= -1;
+          b.reverseFlash = 0.9;
+          spawnParticles(b.x + b.w * 0.5, b.y + b.h * 0.5, 16, "#ff9f43", 120, 0.65);
+        });
+        audio.playConveyorReverse();
+        state.shakeTimer = 0.28;
+        state.shakeIntensity = 5;
+        addFloatText(W / 2, 360, "CONVEYORS REVERSED!", "#ff9f43");
+        showChip("3rd Activation! Conveyor belt directions REVERSED!", "success", 2.8);
+      } else {
+        const untilFlip = 3 - (state.activations % 3);
+        showChip(`String ${str.index + 1} tuned! (${untilFlip} until conveyor reversal)`, "success", 2.2);
+      }
+
+      // Check if ALL strings in level are locked
+      const allLocked = state.strings.every((s) => s.locked);
+      if (allLocked) {
+        state.exitUnlocked = true;
+        state.controlMode = "WALK";
+        audio.playGateUnlock();
+        spawnParticles(state.exitDoor.x, state.exitDoor.y, 32, "#ffc845", 150, 1.0);
+        showChip("ALL STRINGS HARMONIZED! Guide the blacksmith into the Exit Gate →", "success", 4.0);
+      } else {
+        selectNextUnlocked(state.selectedStringIdx);
+      }
+    } else {
+      // Incorrect positioning feedback
+      str.flashTimer = 0.45;
+      str.flashColor = "#ff4530";
+      state.score = Math.max(0, state.score - 25);
+      audio.playError();
+      spawnParticles(bx, str.y, 12, "#ff4530", 95, 0.5);
+      addFloatText(bx, str.y - 16, `Off-tune (${res.label})`, "#ff6b57");
+      showChip(`Off-tune! Target is ${str.target[0]}:${str.target[1]} (currently ${res.label})`, "error", 2.4);
+    }
+
+    syncHUD();
+  }
+
 })();
