@@ -1417,4 +1417,80 @@
     ctx.restore();
   }
 
+  function drawConveyorBelt(b) {
+    ctx.save();
+    const { x, y, w, h, dir, offset, reverseFlash } = b;
+
+    // Frame shadow & chassis
+    ctx.fillStyle = "#120d0b";
+    ctx.fillRect(x - 6, y - 3, w + 12, h + 6);
+
+    // Belt surface
+    const beltGrad = ctx.createLinearGradient(x, y, x, y + h);
+    beltGrad.addColorStop(0, "#2f2420");
+    beltGrad.addColorStop(0.5, "#231a17");
+    beltGrad.addColorStop(1, "#18110f");
+    ctx.fillStyle = beltGrad;
+    ctx.fillRect(x, y, w, h);
+
+    // Moving tread slats & directional chevrons
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + 8, y + 2, w - 16, h - 4);
+    ctx.clip();
+
+    const step = 36;
+    const shift = ((offset % step) + step) % step;
+    for (let sx = x - step + shift; sx < x + w + step; sx += step) {
+      ctx.strokeStyle = "rgba(18, 12, 10, 0.9)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(sx, y + 3);
+      ctx.lineTo(sx, y + h - 3);
+      ctx.stroke();
+
+      // Glowing chevron arrow
+      const cy = y + h * 0.5;
+      ctx.strokeStyle = reverseFlash > 0 ? "#ffe074" : "rgba(255, 138, 43, 0.72)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(sx + 10 - dir * 5, cy - 6);
+      ctx.lineTo(sx + 10 + dir * 5, cy);
+      ctx.lineTo(sx + 10 - dir * 5, cy + 6);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Brass border rails
+    ctx.strokeStyle = reverseFlash > 0 ? "#ffd15c" : "#6b4c39";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, w, h);
+
+    // Rotating end drive gears
+    [x + 6, x + w - 6].forEach((gx) => {
+      const gy = y + h * 0.5;
+      const rot = (offset / 18) * dir;
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(rot);
+      ctx.fillStyle = "#5c3f2e";
+      ctx.strokeStyle = "#d19c62";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, h * 0.44, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 4);
+        ctx.beginPath();
+        ctx.moveTo(-h * 0.34, 0);
+        ctx.lineTo(h * 0.34, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
 })();
