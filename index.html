@@ -78,6 +78,83 @@
 
       <!-- Subtle floating status / feedback chip -->
       <div id="selection-chip" class="selection-chip hidden"></div>
+
+      <!-- MAIN MENU OVERLAY -->
+      <section id="screen-menu" class="overlay active">
+        <div class="menu-card">
+          <div class="menu-eyebrow">ANCIENT FORGE ACOUSTIC PUZZLE</div>
+          <h1 class="game-title">CINDER-HEARTH<br /><span>MONOCHORD</span></h1>
+          <p class="game-subtitle">Master the Rhythm of Fire.</p>
+
+          <div class="menu-actions">
+            <button id="btn-play" class="primary-btn">
+              <span class="glow-dot"></span> PLAY GAME
+            </button>
+            <div class="menu-row">
+              <button id="btn-levels" class="secondary-btn">SELECT LEVEL (1–10)</button>
+              <button id="btn-howto" class="secondary-btn">HOW TO PLAY</button>
+            </div>
+            <button id="btn-menu-sound" class="ghost-btn">
+              SOUND: <strong id="menu-sound-state">ON</strong>
+            </button>
+          </div>
+
+          <div class="menu-footer">
+            <span>10 Forged Levels</span>
+            <span>&bull;</span>
+            <span>Harmonic String Ratios</span>
+            <span>&bull;</span>
+            <span>Reversing Conveyors &amp; Charcoal Drafts</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL SELECT OVERLAY -->
+      <section id="screen-levels" class="overlay">
+        <div class="modal-card wide">
+          <h2 class="modal-title">SELECT WORKSHOP STAGE</h2>
+          <p class="modal-desc">Choose any of the 10 forged chambers to tune the monochord.</p>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="modal-actions">
+            <button id="btn-levels-back" class="secondary-btn">BACK TO MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW TO PLAY OVERLAY -->
+      <section id="screen-howto" class="overlay">
+        <div class="modal-card wide">
+          <h2 class="modal-title">HOW TO PLAY</h2>
+          <div class="howto-grid">
+            <div class="howto-item">
+              <h3>1. Divide Vibrating Strings</h3>
+              <p>Slide each mechanical <strong>Bridge</strong> along its horizontal monochord string to divide the left and right segments into the exact <strong>Target Ratio</strong> (e.g., <code>1:1</code>, <code>1:2</code>, <code>1:3</code>). Press <kbd>Space</kbd> to lock it in.</p>
+            </div>
+            <div class="howto-item">
+              <h3>2. Conveyor Reversals</h3>
+              <p><strong>Every 3rd successful bridge activation</strong> reverses the direction of the workshop's <strong>Conveyor Belts</strong>. Plan your tuning order so the belts carry you safely toward the Exit!</p>
+            </div>
+            <div class="howto-item">
+              <h3>3. Dodge Charcoal Drafts</h3>
+              <p>From Level 2 onward, dangerous swirling <strong>Charcoal Drafts</strong> sweep across the workshop floor. Move the blacksmith with <kbd>W</kbd>/<kbd>S</kbd>, <strong>Walk Mode</strong> (<kbd>Tab</kbd>), or <strong>Click Floor</strong> to avoid losing lives.</p>
+            </div>
+            <div class="howto-item">
+              <h3>4. Controls</h3>
+              <ul class="controls-list">
+                <li><kbd>A</kbd>/<kbd>D</kbd> or <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> — Move selected bridge (or walk in Walk Mode)</li>
+                <li><kbd>Mouse Click</kbd> / <kbd>Drag</kbd> — Select &amp; slide any bridge smoothly</li>
+                <li><kbd>Space</kbd> — Confirm &amp; activate bridge position</li>
+                <li><kbd>Q</kbd>/<kbd>E</kbd> — Cycle bridges &nbsp;|&nbsp; <kbd>Tab</kbd> — Toggle Bridge / Walk Mode</li>
+                <li><kbd>W</kbd>/<kbd>S</kbd> or <kbd>Click Floor</kbd> — Move blacksmith &nbsp;|&nbsp; <kbd>R</kbd> — Restart</li>
+              </ul>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-howto-play" class="primary-btn">ENTER LEVEL 1</button>
+            <button id="btn-howto-back" class="secondary-btn">BACK</button>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
