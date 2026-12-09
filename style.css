@@ -606,3 +606,15 @@ kbd {
   gap: 4px;
 }
 
+@media (max-width: 820px) {
+  .hud {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .level-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .howto-grid {
+    grid-template-columns: 1fr;
+  }
+}
