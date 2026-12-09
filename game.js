@@ -1,0 +1,43 @@
+/* ============================================================================
+ * CINDER-HEARTH MONOCHORD — Master the Rhythm of Fire
+ * Complete 2D HTML5 Canvas Blacksmith Acoustic-Puzzle Game (10 Levels)
+ * ============================================================================ */
+(() => {
+  "use strict";
+
+  // --------------------------------------------------------------------------
+  // CANVAS & CORE CONSTANTS
+  // --------------------------------------------------------------------------
+  const W = 960;
+  const H = 600;
+  const RATIO_TOLERANCE = 0.026; // Fair tolerance for exact string divisions
+  const PLAYER_SPEED = 185;
+  const BRIDGE_SPEED = 0.28;
+  const BRIDGE_FINE_SPEED = 0.10;
+
+  const GAME_STATES = {
+    MENU: "MENU",
+    HOWTO: "HOWTO",
+    LEVELS: "LEVELS",
+    PLAYING: "PLAYING",
+    PAUSED: "PAUSED",
+    LEVEL_COMPLETE: "LEVEL_COMPLETE",
+    GAME_OVER: "GAME_OVER",
+    VICTORY: "VICTORY"
+  };
+
+  // Precomputed reduced ratios a:b (a + b <= 8) for crisp live ratio display
+  const KNOWN_RATIOS = [];
+  (function buildKnownRatios() {
+    const gcd = (x, y) => (y === 0 ? x : gcd(y, x % y));
+    for (let sum = 2; sum <= 8; sum++) {
+      for (let a = 1; a < sum; a++) {
+        const b = sum - a;
+        if (gcd(a, b) === 1) {
+          KNOWN_RATIOS.push({ a, b, t: a / sum, label: `${a}:${b}` });
+        }
+      }
+    }
+  })();
+
+})();
