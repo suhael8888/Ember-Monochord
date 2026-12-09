@@ -907,4 +907,50 @@
     syncHUD();
   }
 
+  // --------------------------------------------------------------------------
+  // HUD SYNCHRONIZATION
+  // --------------------------------------------------------------------------
+  function syncHUD() {
+    const lvl = LEVELS[state.levelIdx];
+    hudLevel.textContent = `${lvl.id} / ${LEVELS.length}`;
+    hudScore.textContent = String(state.score).padStart(5, "0");
+
+    // Lives ember pips
+    let livesHtml = "";
+    for (let i = 0; i < state.maxLives; i++) {
+      livesHtml += `<span class="ember-life ${i < state.lives ? "" : "lost"}"></span>`;
+    }
+    hudLives.innerHTML = livesHtml;
+
+    // Timer
+    hudTimer.textContent = formatTimer(state.timeLeft);
+    hudTimer.classList.remove("gold", "danger");
+    if (state.timeLeft <= 15) hudTimer.classList.add("danger");
+    else if (state.timeLeft <= 30) hudTimer.classList.add("gold");
+
+    // Selected string ratios
+    const str = state.strings[state.selectedStringIdx];
+    if (str) {
+      hudTargetRatio.textContent = `${str.target[0]} : ${str.target[1]}`;
+      const res = evaluateRatio(str.t, str.target);
+      hudCurrentRatio.textContent = res.label;
+      hudCurrentRatio.classList.remove("emerald", "gold", "danger");
+      if (str.locked || res.isTargetMatch) {
+        hudCurrentRatio.classList.add("emerald");
+      }
+    }
+
+    // Activations & Next Reversal indicator
+    const rem = 3 - (state.activations % 3);
+    hudActivations.textContent = `${state.activations} / ${state.strings.length} (Flip: ${rem})`;
+
+    // Conveyor direction summary
+    if (state.belts.length === 1) {
+      hudConveyor.innerHTML = state.belts[0].dir > 0 ? "&rarr; RIGHT" : "&larr; LEFT";
+    } else {
+      const dirs = state.belts.map((b) => (b.dir > 0 ? "&rarr;" : "&larr;")).join(" ");
+      hudConveyor.innerHTML = dirs;
+    }
+  }
+
 })();
