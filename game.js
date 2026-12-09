@@ -1693,4 +1693,130 @@
     ctx.restore();
   }
 
+  function drawExitDoor() {
+    const d = state.exitDoor;
+    const x = d.x - d.w * 0.5;
+    const y = d.y - d.h * 0.5;
+
+    ctx.save();
+
+    // Glowing portal interior when unlocked
+    if (state.exitUnlocked) {
+      const glow = ctx.createRadialGradient(d.x, d.y, 4, d.x, d.y, 62);
+      glow.addColorStop(0, "rgba(255, 224, 110, 0.85)");
+      glow.addColorStop(0.5, "rgba(255, 115, 29, 0.4)");
+      glow.addColorStop(1, "rgba(255, 60, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, 62, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Iron frame
+    ctx.fillStyle = "#17110e";
+    ctx.strokeStyle = state.exitUnlocked ? "#ffc845" : "#5a3e30";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x, y, d.w, d.h, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Sliding door slab
+    const lift = state.gateOpenProgress * (d.h - 14);
+    ctx.fillStyle = state.exitUnlocked ? "#3d2c22" : "#2b1f1a";
+    ctx.fillRect(x + 5, y + 5, d.w - 10, d.h - 10 - lift);
+
+    // Rune pips showing how many strings are locked
+    const total = state.strings.length;
+    const pipGap = Math.min(13, (d.w - 10) / Math.max(1, total));
+    const startPipX = d.x - ((total - 1) * pipGap) / 2;
+    state.strings.forEach((s, i) => {
+      ctx.fillStyle = s.locked ? "#3ee89c" : "#402a22";
+      ctx.beginPath();
+      ctx.arc(startPipX + i * pipGap, y - 10, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.font = "bold 10px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = state.exitUnlocked ? "#ffe28a" : "#9c8578";
+    ctx.fillText(state.exitUnlocked ? "EXIT OPEN" : "LOCKED", d.x, y + d.h + 14);
+
+    ctx.restore();
+  }
+
+  function drawBlacksmith(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+
+    if (p.invulnTimer > 0 && Math.floor(p.invulnTimer * 14) % 2 === 0) {
+      ctx.globalAlpha = 0.45;
+    }
+
+    const bob = Math.sin(p.walkPhase) * 2.2;
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+    ctx.beginPath();
+    ctx.ellipse(0, 17, 15, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Selection ring if in WALK mode
+    if (state.controlMode === "WALK") {
+      ctx.strokeStyle = "rgba(255, 200, 69, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 17, 20, 8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.scale(p.facing, 1);
+
+    // Boots
+    const stride = Math.sin(p.walkPhase) * 4;
+    ctx.fillStyle = "#261a14";
+    ctx.fillRect(-8 + stride, 9, 6, 8);
+    ctx.fillRect(2 - stride, 9, 6, 8);
+
+    // Leather smithing apron & tunic
+    ctx.fillStyle = p.hurtFlash > 0 ? "#ff4d30" : "#703a24";
+    ctx.beginPath();
+    ctx.roundRect(-11, -7 + bob, 22, 18, 5);
+    ctx.fill();
+    ctx.fillStyle = "#3e2217";
+    ctx.fillRect(-7, -4 + bob, 14, 15);
+
+    // Head & soot helmet
+    ctx.fillStyle = "#e8baa0";
+    ctx.beginPath();
+    ctx.arc(0, -13 + bob, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Brass goggles
+    ctx.fillStyle = "#ffc845";
+    ctx.fillRect(1, -16 + bob, 7, 4);
+    ctx.fillStyle = "#3ee89c";
+    ctx.fillRect(3, -15 + bob, 3, 2);
+
+    // Smith cap
+    ctx.fillStyle = "#2d211d";
+    ctx.beginPath();
+    ctx.arc(0, -15 + bob, 9, Math.PI, 0);
+    ctx.fill();
+
+    // Forging Hammer held in hand
+    ctx.save();
+    ctx.translate(10, 0 + bob);
+    ctx.rotate(Math.sin(p.walkPhase * 0.5) * 0.16);
+    ctx.fillStyle = "#6e472b";
+    ctx.fillRect(-1.5, -12, 3, 16);
+    ctx.fillStyle = "#9aa4ad";
+    ctx.fillRect(-6, -16, 12, 6);
+    ctx.fillStyle = "#ff852e";
+    ctx.fillRect(3, -15, 3, 4);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
 })();
