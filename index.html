@@ -198,6 +198,48 @@
           </div>
         </div>
       </section>
+
+      <!-- GAME OVER OVERLAY -->
+      <section id="screen-gameover" class="overlay">
+        <div class="modal-card danger">
+          <div class="status-tag red">FORGE EXTINGUISHED</div>
+          <h2 class="modal-title">GAME OVER</h2>
+          <p id="gameover-reason" class="modal-desc">The charcoal drafts overwhelmed the apprentice.</p>
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-label">FINAL SCORE</span>
+              <span id="gameover-score" class="stat-val mono gold">0</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-retry" class="primary-btn">RESTART LEVEL</button>
+            <button id="btn-gameover-menu" class="secondary-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL VICTORY OVERLAY -->
+      <section id="screen-victory" class="overlay">
+        <div class="modal-card victory">
+          <div class="status-tag gold">ALL 10 CHAMBERS MASTERED</div>
+          <h2 class="modal-title">MASTER OF THE MONOCHORD!</h2>
+          <p class="modal-desc">You harmonized every forge, tamed the reversing conveyors, and mastered the rhythm of fire.</p>
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-label">TOTAL SCORE</span>
+              <span id="victory-score" class="stat-val mono gold">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">LEVELS CLEARED</span>
+              <span class="stat-val gold">10 / 10</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-play-again" class="primary-btn">PLAY AGAIN</button>
+            <button id="btn-victory-menu" class="secondary-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
