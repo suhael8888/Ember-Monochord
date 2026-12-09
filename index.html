@@ -8,6 +8,27 @@
 </head>
 <body>
   <div id="app-shell">
+    <!-- Top Blacksmith HUD (visible during gameplay) -->
+    <header id="hud" class="hud hidden" aria-label="Game HUD">
+      <div class="hud-left">
+        <div class="hud-badge">
+          <span class="hud-label">LEVEL</span>
+          <span id="hud-level" class="hud-value gold">1 / 10</span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value mono gold">00000</span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">LIVES</span>
+          <span id="hud-lives" class="hud-value lives-icons" aria-label="Lives"></span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">TIMER</span>
+          <span id="hud-timer" class="hud-value mono">01:30</span>
+        </div>
+      </div>
+    </header>
   </div>
 
   <script src="game.js"></script>
