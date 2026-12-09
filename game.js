@@ -1099,4 +1099,61 @@
     syncHUD();
   }
 
+  function updatePlayer(dt) {
+    const p = state.player;
+    let vx = 0;
+    let vy = 0;
+
+    // Vertical movement ALWAYS available via W/S or Up/Down so player can dodge drafts anytime
+    if (state.keys.has("KeyW") || state.keys.has("ArrowUp")) vy -= 1;
+    if (state.keys.has("KeyS") || state.keys.has("ArrowDown")) vy += 1;
+
+    // Horizontal keyboard movement in WALK mode (or Shift + A/D in Bridge mode)
+    const allowHorizKey =
+      state.controlMode === "WALK" ||
+      state.keys.has("ShiftLeft") ||
+      state.keys.has("ShiftRight");
+    if (allowHorizKey) {
+      if (state.keys.has("KeyA") || state.keys.has("ArrowLeft")) vx -= 1;
+      if (state.keys.has("KeyD") || state.keys.has("ArrowRight")) vx += 1;
+    }
+
+    if (vx !== 0 || vy !== 0) {
+      p.moveTarget = null;
+      const len = Math.hypot(vx, vy);
+      vx = (vx / len) * PLAYER_SPEED;
+      vy = (vy / len) * PLAYER_SPEED;
+      if (vx !== 0) p.facing = vx > 0 ? 1 : -1;
+      p.walkPhase += dt * 11;
+    } else if (p.moveTarget) {
+      const dx = p.moveTarget.x - p.x;
+      const dy = p.moveTarget.y - p.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 6) {
+        p.moveTarget = null;
+      } else {
+        vx = (dx / dist) * PLAYER_SPEED;
+        vy = (dy / dist) * PLAYER_SPEED;
+        if (Math.abs(dx) > 2) p.facing = dx > 0 ? 1 : -1;
+        p.walkPhase += dt * 11;
+      }
+    }
+
+    // Conveyor belt push when standing on a belt
+    let beltPushX = 0;
+    for (const b of state.belts) {
+      if (p.x >= b.x - 4 && p.x <= b.x + b.w + 4 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) {
+        beltPushX = b.dir * b.speed;
+        break;
+      }
+    }
+
+    p.x += (vx + beltPushX) * dt;
+    p.y += vy * dt;
+
+    // Clamp to workshop floor bounds
+    p.x = Math.max(48, Math.min(912, p.x));
+    p.y = Math.max(368, Math.min(556, p.y));
+  }
+
 })();
